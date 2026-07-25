@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ein besonderes Level ❤️</title>
+  <!-- Süße, runde Schriftart + romantische Schreibschrift für besondere Momente -->
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+  <!-- Konfetti-Bibliothek für das große Finale -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --rosa: #ffcce0;
+      --hellrosa: #fff0f5;
+      --dunkelrot: #8b002b;
+      --rot-hover: #a81c40;
+      --text: #4a1525;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Dancing Script', cursive;
+      background: linear-gradient(135deg, var(--rosa) 0%, var(--hellrosa) 50%, #ffb3c6 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    /* Schwebende Herzen im Hintergrund */
+    .bg-heart {
+      position: fixed;
+      color: rgba(139, 0, 43, 0.1);
+      font-size: 24px;
+      animation: float 10s infinite linear;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+      50% { opacity: 0.8; }
+      100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+    }
+
+    /* Haupt-Karte */
+    .card {
+      background: rgba(255, 255, 255, 0.95);
+      border: 3px solid var(--rosa);
+      border-radius: 25px;
+      padding: 40px;
+      max-width: 600px;
+      width: 100%;
+      box-shadow: 0 15px 35px rgba(139, 0, 43, 0.15);
+      text-align: center;
+      position: relative;
+      z-index: 10;
+      min-height: 350px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    p {
+      font-size: 1.55rem;
+      line-height: 1.5;
+      margin-bottom: 25px;
+      font-weight: 500;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.6s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Eingabefelder */
+    input[type="text"] {
+      width: 80%;
+      padding: 15px;
+      font-size: 1.4rem;
+      font-family: 'Dancing Script', cursive;
+      border: 2px solid var(--rosa);
+      border-radius: 15px;
+      text-align: center;
+      color: var(--dunkelrot);
+      font-weight: 700;
+      outline: none;
+      transition: 0.3s;
+      margin-bottom: 20px;
+      background: var(--hellrosa);
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--dunkelrot);
+      box-shadow: 0 0 10px rgba(139, 0, 43, 0.2);
+    }
+
+    .inline-input {
+      width: 160px !important;
+      display: inline-block;
+      margin: 5px;
+    }
+
+    /* Buttons */
+    .btn {
+      background-color: var(--dunkelrot);
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      font-size: 1.4rem;
+      font-family: 'Dancing Script', cursive;
+      font-weight: 700;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(139, 0, 43, 0.3);
+      margin: 10px;
+      display: inline-block;
+    }
+
+    .btn:hover {
+      background-color: var(--rot-hover);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(139, 0, 43, 0.4);
+    }
+
+    .btn-secondary {
+      background-color: #fff;
+      color: var(--dunkelrot);
+      border: 2px solid var(--dunkelrot);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--hellrosa);
+    }
+
+    .mcq-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin: 12px 0;
+      padding: 15px 20px;
+      background: var(--hellrosa);
+      border: 2px solid var(--rosa);
+      border-radius: 15px;
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.3s;
+      font-size: 1.4rem;
+    }
+
+    .mcq-btn:hover {
+      border-color: var(--dunkelrot);
+      background: #ffd6e4;
+      transform: scale(1.02);
+    }
+
+    /* Feedback-Box */
+    .feedback {
+      display: none;
+      margin-top: 20px;
+      padding: 20px;
+      background-color: var(--hellrosa);
+      border-left: 5px solid var(--dunkelrot);
+      border-radius: 10px;
+      color: var(--dunkelrot);
+      font-weight: 700;
+      font-size: 1.5rem;
+      animation: fadeIn 0.5s;
+    }
+
+    /* Finaler Bildschirm Text */
+    .final-text {
+      font-family: 'Dancing Script', cursive;
+      font-size: 2.3rem;
+      color: var(--dunkelrot);
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    /* Romantische Schreibschrift für Zitate & besondere Momente */
+    p strong, p em {
+      font-family: 'Dancing Script', cursive;
+      font-weight: 700;
+      font-size: 1.25em;
+    }
+    .big-question {
+      font-family: 'Dancing Script', cursive;
+      color: var(--dunkelrot);
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .button-container {
+      position: relative;
+      min-height: 100px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    #yesBtn {
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.3s;
+      transform-origin: center;
+    }
+
+    /* Lilien-Motiv */
+    .lily-header {
+      margin-bottom: 10px;
+    }
+    .lily-mini {
+      vertical-align: middle;
+      margin: 0 6px;
+    }
+    .lily-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 4px 0 18px 0;
+    }
+    .lily-divider .line {
+      width: 34px;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(139,0,43,0), var(--rosa));
+    }
+    .lily-divider .line.right {
+      background: linear-gradient(90deg, var(--rosa), rgba(139,0,43,0));
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Deko-Herzen im Hintergrund -->
+  <div class="bg-heart" style="left: 10%; animation-delay: 0s;">❤️</div>
+  <div class="bg-heart" style="left: 30%; animation-delay: 2s;">
+    <svg width="22" height="22" viewBox="0 0 100 100"><g fill="#fff0f5" stroke="#8b002b" stroke-width="5" stroke-linejoin="round"><path transform="rotate(0 50 50)" d="M50 50 C36 33 34 12 50 4 C66 12 64 33 50 50 Z"/><path transform="rotate(60 50 50)" d="M50 50 C36 33 34 12 50 4 C66 12 64 33 50 50 Z"/><path transform="rotate(120 50 50)" d="M50 50 C36 33 34 12 50 4 C66 12 64 33 50 50 Z"/><path transform="rotate(180 50 50)" d="M50 50 C36 33 34 12 50 4 C66 12 64 33 50 50 Z"/><path transform="rotate(240 50 50)" d="M50 50 C36 33 34 12 50 4 C66 12 64 33 50 50 Z"/><path transform="rotate(300 50 50)" d="M50 50 C36 33 34 12 50 4 C66 12 64 33 50 50 Z"/></g></svg>
+  </div>
+  <div class="bg-heart" style="left: 70%; animation-delay: 4s;">❤️</div>
+  <div class="bg-heart" style="left: 85%; animation-delay: 1s;">
+    <svg width="22" height="22" viewBox="0 0 100 100"><g fill="#fff0f5" stroke="#8b002b" stroke-width="5" stroke-linejoin="round"><path transform="rotate(0 50 50)" d="M50 50 C36 33 34 12 50 4 C66 12 64 33 50 50 Z"/><path transform="rotate(60 50 50)" d="M50 50 C36 33 34 12 50 4 C66 12 64 33 50 50 Z"/><path transform="rotate(120 50 50)" d="M50 50 C36 33 34 12 50 4 C66 12 64 33 50 50 Z"/><path transform="rotate(180 50 50)" d="M50 50 C36 33 34 12 50 4 C66 12 64 33 50 50 Z"/><path transform="rotate(240 50 50)" d="M50 50 C36 33 34 12 50 4 C66 12 64 33 50 50 Z"/><path transform="rotate(300 50 50)" d="M50 50 C36 33 34 12 50 4 C66 12 64 33 50 50 Z"/></g></svg>
+  </div>
+  <div class="bg-heart" style="left: 50%; animation-delay: 3s;">💖</div>
+
+  <div class="card">
+    <div class="lily-header">
+      <svg width="86" viewBox="0 0 100 190" xmlns="http://www.w3.org/2000/svg">
+        <path d="M50 92 C 53 118 46 148 50 180" fill="none" stroke="#9fae7f" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M50 136 C 30 134 18 120 15 103 C 36 105 47 118 50 136 Z" fill="#eef2e6" stroke="#9fae7f" stroke-width="1.8"/>
+        <path d="M50 150 C 68 147 78 132 80 118 C 61 121 52 132 50 150 Z" fill="#eef2e6" stroke="#9fae7f" stroke-width="1.8"/>
+        <g fill="#fff0f5" stroke="#8b002b" stroke-width="2.8" stroke-linejoin="round">
+          <path transform="rotate(0 50 50)" d="M50 50 C36 33 34 12 50 4 C66 12 64 33 50 50 Z"/>
+          <path transform="rotate(60 50 50)" d="M50 50 C36 33 34 12 50 4 C66 12 64 33 50 50 Z"/>
+          <path transform="rotate(120 50 50)" d="M50 50 C36 33 34 12 50 4 C66 12 64 33 50 50 Z"/>
+          <path transform="rotate(180 50 50)" d="M50 50 C36 33 34 12 50 4 C66 12 64 33 50 50 Z"/>
+          <path transform="rotate(240 50 50)" d="M50 50 C36 33 34 12 50 4 C66 12 64 33 50 50 Z"/>
+          <path transform="rotate(300 50 50)" d="M50 50 C36 33 34 12 50 4 C66 12 64 33 50 50 Z"/>
+        </g>
+        <g stroke="#8b002b" stroke-width="1.8">
+          <line transform="rotate(-16 50 50)" x1="50" y1="50" x2="50" y2="18"/>
+          <line transform="rotate(13 50 50)" x1="50" y1="50" x2="50" y2="12"/>
+          <line transform="rotate(40 50 50)" x1="50" y1="50" x2="50" y2="20"/>
+        </g>
+        <g fill="#f0b429" stroke="none">
+          <ellipse transform="rotate(-16 50 50)" cx="50" cy="15" rx="3.8" ry="6"/>
+          <ellipse transform="rotate(13 50 50)" cx="50" cy="9" rx="3.8" ry="6"/>
+          <ellipse transform="rotate(40 50 50)" cx="50" cy="17" rx="3.8" ry="6"/>
+        </g>
+      </svg>
+    </div>
+    <div class="lily-divider">
+      <span class="line"></span>
+      <svg class="lily-mini" width="24" height="24" viewBox="0 0 100 100"><g fill="none" stroke="#8b002b" stroke-width="4" stroke-linejoin="round"><path transform="rotate(0 50 50)" d="M50 50 C38 35 36 15 50 8 C64 15 62 35 50 50 Z"/><path transform="rotate(60 50 50)" d="M50 50 C38 35 36 15 50 8 C64 15 62 35 50 50 Z"/><path transform="rotate(120 50 50)" d="M50 50 C38 35 36 15 50 8 C64 15 62 35 50 50 Z"/><path transform="rotate(180 50 50)" d="M50 50 C38 35 36 15 50 8 C64 15 62 35 50 50 Z"/><path transform="rotate(240 50 50)" d="M50 50 C38 35 36 15 50 8 C64 15 62 35 50 50 Z"/><path transform="rotate(300 50 50)" d="M50 50 C38 35 36 15 50 8 C64 15 62 35 50 50 Z"/></g><g fill="#f0b429" stroke="none"><ellipse transform="rotate(-15 50 50)" cx="50" cy="20" rx="3.4" ry="5"/><ellipse transform="rotate(12 50 50)" cx="50" cy="16" rx="3.4" ry="5"/><ellipse transform="rotate(38 50 50)" cx="50" cy="22" rx="3.4" ry="5"/></g></svg>
+      <span class="line right"></span>
+    </div>
+
+    <!-- BILDSCHIRM 1: PASSWORT -->
+    <div id="screen1" class="screen active">
+      <p>Weißt du noch, als du auf der Arbeit am Handy warst und wir uns geschrieben haben? Plötzlich ging laut der Drucker an und du hast dich zu Tode erschrocken xD</p>
+      <p>Wie lautet die Abkürzung mit 3 Buchstaben für dieses verbotene Vergehen auf der Arbeit, worüber wir immer lachen?</p>
+      <input type="text" id="pw-input" placeholder="Abkürzung..." maxlength="5">
+      <br>
+      <button class="btn" onclick="checkPw(this)">Bestätigen ❤️</button>
+      <div id="fb1" class="feedback">
+        Stimmt genau! Das war ein richtiger Schreck, aber jede Sekunde wert xD<br><br>
+        <button class="btn" onclick="nextScreen(2)">Weiter ❤️</button>
+      </div>
+    </div>
+
+    <!-- BILDSCHIRM 2: SKRIBBL -->
+    <div id="screen2" class="screen">
+      <p>Wir haben bei Skribbl schon echt oft gelacht (ich sage nur: der Hummer 🦞). Aber welches Bild von mir hat damals im schlechtesten Moment sogar deine Mama gesehen?</p>
+      <button class="mcq-btn" onclick="wrongAnswer()">A) Ein schönes Herz</button>
+      <button class="mcq-btn" onclick="wrongAnswer()">B) Ein trauriger Pinguin</button>
+      <button class="mcq-btn" onclick="rightAnswer()">C) Eine wunderschöne Unterhose! (Ein echtes Meisterwerk) 🩲</button>
+      <div id="fb2" class="feedback">
+        Genau! Ein absolut unvergesslicher Moment. Wir lachen heute noch drüber xD<br><br>
+        <button class="btn" onclick="nextScreen(3)">Weiter ❤️</button>
+      </div>
+    </div>
+
+    <!-- BILDSCHIRM 3: VALORANT -->
+    <div id="screen3" class="screen">
+      <p>Weißt du noch in Valorant? Ich hatte mir voller Stolz ein neues Graffiti gekauft und es an die Wand gesprayt. Du warst aber einfach nur enttäuscht von meinem Geschmack xD</p>
+      <p>Deine Reaktion war nur fassungslos: <em>„Eine _______?!“</em><br>
+      Und welches arme Tier hatte dieses Outfit an?</p>
+      <p>Ein <input type="text" id="val-input1" class="inline-input" placeholder="Tier..."> in einer <input type="text" id="val-input2" class="inline-input" placeholder="Gegenstand..."></p>
+      <button class="btn" onclick="checkValorant(this)">Überprüfen 🎮</button>
+      <div id="fb3" class="feedback">
+        Genau der! Sorry noch mal für meinen Geschmack! 🐧🗑️<br><br>
+        <button class="btn" onclick="nextScreen(4)">Weiter ❤️</button>
+      </div>
+    </div>
+
+    <!-- BILDSCHIRM 4: REDEWENDUNGEN -->
+    <div id="screen4" class="screen">
+      <p>Wenn wir miteinander reden, haben sich deine Sprüche mit der Zeit richtig verändert.</p>
+      <p>Ganz am Anfang hieß es oft noch:<br><strong>„Geht auch ohne.“</strong></p>
+      <p>Etwas später war es dann:<br><strong>„Muss nicht sein.“</strong></p>
+      <p>Und heute beendest du deine Sätze am Telefon ständig mit:<br><strong>„...weißt du?“</strong></p>
+      <br>
+      <button class="btn" onclick="nextScreen(5)">Letzte Frage ansehen ✨</button>
+    </div>
+
+    <!-- BILDSCHIRM 5: DIE FRAGE -->
+    <div id="screen5" class="screen">
+      <p>Du beendest deine Sätze wirklich oft mit <em>„...weißt du?“</em></p>
+      <p>Aber weißt du eigentlich, wie gern ich die Zeit mit dir verbringe? Es ist eigentlich genau wie in unserem Spiel <strong>It Takes Two</strong>: Alleine kommt man nicht durch die Level, man braucht die richtige Partnerin an seiner Seite.</p>
+      <p class="big-question">Möchtest du meine Freundin sein und den Rest des Lebens mit mir im Co-Op spielen?</p>
+
+      <div class="button-container">
+        <button class="btn" id="yesBtn" onclick="triggerFinale()">JA! ❤️</button>
+        <button class="btn btn-secondary" id="noBtn" onclick="makeYesGrow()">Geht auch ohne / Muss nicht sein 😉</button>
+      </div>
+    </div>
+
+    <!-- BILDSCHIRM 6: FINALE -->
+    <div id="screen6" class="screen">
+      <svg width="60" viewBox="0 0 100 100" style="margin-bottom:12px;" xmlns="http://www.w3.org/2000/svg"><g fill="#fff0f5" stroke="#8b002b" stroke-width="4" stroke-linejoin="round"><path transform="rotate(0 50 50)" d="M50 50 C38 35 36 15 50 8 C64 15 62 35 50 50 Z"/><path transform="rotate(60 50 50)" d="M50 50 C38 35 36 15 50 8 C64 15 62 35 50 50 Z"/><path transform="rotate(120 50 50)" d="M50 50 C38 35 36 15 50 8 C64 15 62 35 50 50 Z"/><path transform="rotate(180 50 50)" d="M50 50 C38 35 36 15 50 8 C64 15 62 35 50 50 Z"/><path transform="rotate(240 50 50)" d="M50 50 C38 35 36 15 50 8 C64 15 62 35 50 50 Z"/><path transform="rotate(300 50 50)" d="M50 50 C38 35 36 15 50 8 C64 15 62 35 50 50 Z"/></g><g fill="#f0b429" stroke="none"><ellipse transform="rotate(-15 50 50)" cx="50" cy="20" rx="3.6" ry="5.4"/><ellipse transform="rotate(12 50 50)" cx="50" cy="16" rx="3.6" ry="5.4"/><ellipse transform="rotate(38 50 50)" cx="50" cy="22" rx="3.6" ry="5.4"/></g></svg>
+      <p class="final-text">Co-Op Modus offiziell gestartet! ❤️<br><br>Dreh dich jetzt einfach mal um.</p>
+    </div>
+
+  </div>
+
+  <script>
+    // Navigation zwischen den Screens
+    function nextScreen(num) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen' + num).classList.add('active');
+    }
+
+    // Bildschirm 1: Passwort
+    function checkPw(btn) {
+      const input = document.getElementById('pw-input').value.trim().toUpperCase();
+      if (input === 'AZB') {
+        document.getElementById('pw-input').style.display = 'none';
+        btn.style.display = 'none';
+        document.getElementById('fb1').style.display = 'block';
+      } else {
+        alert('Tipp: Es sind die 3 Buchstaben für Arbeitszeitbetrug 😉');
+      }
+    }
+
+    // Bildschirm 2: Skribbl
+    function wrongAnswer() {
+      alert('Haha nein, das war zwar auch schön, aber nicht das, was deine Mama gesehen hat! xD');
+    }
+
+    function rightAnswer() {
+      document.querySelectorAll('#screen2 .mcq-btn').forEach(b => b.style.display = 'none');
+      document.getElementById('fb2').style.display = 'block';
+    }
+
+    // Bildschirm 3: Valorant
+    function checkValorant(btn) {
+      const val1 = document.getElementById('val-input1').value.trim().toLowerCase();
+      const val2 = document.getElementById('val-input2').value.trim().toLowerCase();
+
+      if (val1.includes('ping') && (val2.includes('müll') || val2.includes('tonn'))) {
+        document.getElementById('val-input1').style.display = 'none';
+        document.getElementById('val-input2').style.display = 'none';
+        btn.style.display = 'none';
+        document.getElementById('fb3').style.display = 'block';
+      } else {
+        alert('Tipp: Es war ein Pinguin in einer Mülltonne xD');
+      }
+    }
+
+    // Bildschirm 5: Ja-Button wächst bei jedem Klick auf den zweiten Button
+    let yesScale = 1;
+    function makeYesGrow() {
+      yesScale += 0.45; // Wird bei jedem Klick um 45% größer
+      const yesBtn = document.getElementById('yesBtn');
+      yesBtn.style.transform = `scale(${yesScale})`;
+      yesBtn.style.zIndex = "100";
+    }
+
+    // Finale mit Konfetti
+    function triggerFinale() {
+      nextScreen(6);
+
+      var duration = 5 * 1000;
+      var animationEnd = Date.now() + duration;
+      var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+      var interval = setInterval(function() {
+        var timeLeft = animationEnd - Date.now();
+        if (timeLeft <= 0) {
+          return clearInterval(interval);
+        }
+        var particleCount = 50 * (timeLeft / duration);
+        confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 }, colors: ['#8b002b', '#ffcce0', '#ffb3c6', '#ffffff'] }));
+        confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 }, colors: ['#8b002b', '#ffcce0', '#ffb3c6', '#ffffff'] }));
+      }, 250);
+    }
+
+    function randomInRange(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+  </script>
+</body>
+</html>
